@@ -1,0 +1,118 @@
+<%- include('header'); -%>
+<body>
+<ul class="layui-nav">
+  <li class="layui-nav-item">
+    <a href="/">首页</a>
+  </li>
+  <% if(login){ %>
+    <% if(level>=10){ %>
+  <li class="layui-nav-item">
+    <a href="/admin/task/add">后台管理</a>
+  </li>
+    <% } %>
+  <li class="layui-nav-item">
+    <a href="">当前用户：<%= username %></a>
+  </li>
+  <li class="layui-nav-item">
+    <a href="/logout">退出</a>
+  </li>
+  <% }else{ %> 
+  <li class="layui-nav-item">
+    <a href="/login">登录</a>
+  </li>
+  <li class="layui-nav-item">
+    <a href="/reg">注册</a>
+  </li>
+  <% } %> 
+</ul>
+<div id='buts'>
+  <button class="layui-btn" data-method="all">全部任务</button>
+  <button class="layui-btn" data-method="can">可以接取</button>
+  <button class="layui-btn" data-method="notcan">不可接取</button>
+<% if (login) {%>
+  <% if (level>=10) {%>
+  <button class="layui-btn" data-method="my">我的发布</button>
+  <% } %>
+  <button class="layui-btn" data-method="ing">已经接取</button>
+  <button class="layui-btn" data-method="fin">已经完成</button>
+<% } %>
+</div>
+
+<table lay-filter="demo" class="layui-hide" id="demo"></table>
+
+<script type="text/html" id="barDemo">
+  <a class="layui-btn layui-btn-xs" lay-event="xq">详情</a>
+</script>
+
+<script>
+  layui.use(['element','table'],function(){
+    var element = layui.element;
+    var table = layui.table;
+    var $ = layui.$;
+
+    table.render({
+        elem:'#demo',
+        url:'/api/task/all',
+        method:'post',
+        page:true,
+        cols:[
+            [
+                {field:'title',title:'标题'},
+                {field:'author',title:'作者',templet:function(d){
+                    if(!d.author.username){
+                      return '<%- username %>' //在js里获取模板数据
+                    }
+                    return d.author.username
+                }},
+                {field:'time',title:'发布时间',templet:function(d){
+                    return new Date(d.time).toLocaleString()
+                }},
+                {toolbar:'#barDemo'}
+            ]
+        ]
+      });
+      var m = {
+        all:function(){
+          table.reload('demo',{
+            url:'/api/task/all'
+          })
+        },
+        can:function(){
+          table.reload('demo',{
+            url:'/api/task/can'
+          })
+        },
+        notcan:function(){
+          table.reload('demo',{
+            url:'/api/task/notcan'
+          })
+        },
+        my:function(){
+          table.reload('demo',{
+            url:'/api/task/my'
+          })
+        },
+        ing:function(){
+          table.reload('demo',{
+            url:'/api/task/ing'
+          })
+        },
+        fin:function(){
+          table.reload('demo',{
+            url:'/api/task/fin'
+          })
+        }
+      }
+
+      $('#buts .layui-btn').on('click',function(){
+        m[this.dataset.method]()
+      })
+      // 监听表格为demo 工具条
+        table.on('tool(demo)', function (obj) {
+          // console.log(obj);
+          location.href='/xq/'+obj.data._id
+        });
+  })
+</script>
+</body>
+</html>

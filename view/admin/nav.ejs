@@ -1,0 +1,38 @@
+
+  <div class="layui-header">
+    <div class="layui-logo layui-hide-xs layui-bg-black">layout demo</div>
+    <!-- 头部区域（可配合layui 已有的水平导航） -->
+    <ul class="layui-nav layui-layout-right">
+      <li class="layui-nav-item">
+        <a href="javascript:;">
+          <img src="//unpkg.com/outeres@0.0.10/img/layui/icon-v2.png" class="layui-nav-img">
+          <%- username %>
+        </a>
+        <!-- <dl class="layui-nav-child">
+          <dd><a href="javascript:;">Your Profile</a></dd>
+          <dd><a href="javascript:;">Settings</a></dd>
+          <dd><a href="javascript:;">Sign out</a></dd>
+        </dl> -->
+      </li>
+      <li class="layui-nav-item">
+        <a href="/">
+          返回首页
+        </a>
+      </li>
+    </ul>
+  </div>
+  <div class="layui-side layui-bg-black">
+    <div class="layui-side-scroll">
+      <!-- 左侧导航区域（可配合layui已有的垂直导航） -->
+      <ul class="layui-nav layui-nav-tree" lay-filter="test">
+        <li class="layui-nav-item layui-nav-itemed">
+          <a class="" href="javascript:;">menu group 1</a>
+          <dl class="layui-nav-child">
+            <dd><a href="/admin/user">用户管理</a></dd>
+            <dd><a href="/admin/task/add">任务发布</a></dd>
+            <dd><a href="/admin/task/all">任务管理</a></dd>
+          </dl>
+        </li>
+      </ul>
+    </div>
+  </div>

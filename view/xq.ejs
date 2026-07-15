@@ -1,0 +1,144 @@
+<%- include('header'); -%>
+<body>
+<ul class="layui-nav">
+  <li class="layui-nav-item">
+    <a href="/">首页</a>
+  </li>
+  <% if(login){ %>
+    <% if(level>=10){ %>
+  <li class="layui-nav-item">
+    <a href="/admin/task/add">后台管理</a>
+  </li>
+    <% } %>
+  <li class="layui-nav-item">
+    <a href="">当前用户：<%= username %></a>
+  </li>
+  <li class="layui-nav-item">
+    <a href="/logout">退出</a>
+  </li>
+  <% }else{ %> 
+  <li class="layui-nav-item">
+    <a href="/login">登录</a>
+  </li>
+  <li class="layui-nav-item">
+    <a href="/reg">注册</a>
+  </li>
+  <% } %> 
+</ul>
+    <h1><%- data.title %></h1>
+    <div class="layui-text layui-row">
+        <div class="layui-col-mdl">发布人：<%- data.author.username %></div>
+        <div>发布时间：<%- new Date(data.time).toLocaleString() %></div>
+    </div>
+    <fieldset class="layui-elem-field layui-field-title">
+        <legend>任务详情</legend>
+    </fieldset>
+    <div>
+        <%- data.content -%>
+    </div>
+    <div>
+      已接取人数：<%- data.receiver.length -%>人
+      最高接取人数：<%- data.num -%>人
+      任务时限：<%- data.expiration -%>之前
+      任务难度：<div id="expiration"></div>
+    </div>
+    <div>
+      <% if(data.can || !(a===-1)){ %>
+        <button class="layui-btn layui-btn-disabled">不能接取</button>
+      <% }else{ %>
+        <button id="layui-btn" class="layui-btn">立即接取</button>
+      <% } %>
+    </div>
+    <fieldset class="layui-elem-field layui-field-title">
+      <legend>接取人</legend>
+    </fieldset>
+    <div>
+      <% for(var i=0; i < data.receiver.length; i++) { %>
+      <%- `${i+1}. ${data.receiver[i].user.username}` %>
+      <% } %>
+    </div>
+    <fieldset class="layui-elem-field layui-field-title">
+      <legend>完成详情</legend>
+    </fieldset>
+    <% for(var i=0; i < data.receiver.length; i++) { %>
+      <div class="layui-card">
+        <div class="layui-card-header">
+          用户名：<%- data.receiver[i].user.username %>
+        </div>
+        <% if(data.receiver[i].finmsg){ %>
+        <div class="layui-card-body"><%- data.receiver[i].msg %></div>
+        <% }else{ %>
+          <% if( _id == data.receiver[i].user._id ){ %>
+          <form class="layui-form" action="">
+            <input name="id" type="text" hidden value="<%- data.receiver[i].user._id %>">
+            <input name="index" type="text" hidden value="<%- i %>">
+            <textarea id="demo<%- i %>" style="display: none;"></textarea>
+            <button class="layui-btn" lay-submit lay-filter="formDemo">立即提交</button>
+          </form>
+          <% } %>
+        <% } %>
+      </div>
+    <% } %>
+    <script>
+      layui.use(['rate','layer','layedit','form'],function(){
+        var rate = layui.rate;
+        var layer = layui.layer;
+        var layedit = layui.layedit;
+        var form = layui.form;
+        var $ = layui.$;
+        var edit = {};
+        '<% for(var i=0; i < data.receiver.length; i++) { %>'
+        edit['index<%- i %>'] = layedit.build('demo<%- i %>',{
+            uploadImage:{url:'/api/upload',type:'post'}
+        }); //建立编辑器
+        '<% } %>'
+        form.on('submit(formDemo)',function(data){
+          var da = data.field;
+          da.msg = layedit.getContent(edit['index' + data.field.index]);
+          var arr = location.pathname.split('/')
+          da.taskId = arr[arr.length - 1]
+          console.log(da)
+          $.ajax({
+                url:'/task/finmsg',
+                method:'post',
+                data:da,
+                success: function (res) {
+                    // console.log(res)
+                    if(res.code === 0){
+                        layer.msg(res.msg)
+                        location.reload()
+                    }
+                    if (res.code === 1){
+                        layer.msg(res.msg)
+                    }
+                }
+            })
+          return false
+        })
+
+        rate.render({
+          elem:'#expiration',
+          value: '<%- data.difficulty -%>',
+          readonly: true
+        });
+        $('#layui-btn').on('click',function(){
+          // console.log(location.pathname)
+          // if('<%- login %>'){
+            $.ajax({
+              url:location.pathname,//换取详情页路径
+              method:'post',
+              success:function(data){
+                if(data.code===0){
+                    location.reload()
+                }
+                if(data.code===1){
+                  layer.msg(data.msg)
+                }
+              }
+            })
+          // }
+        });
+      })
+    </script>
+</body>
+</html>
