@@ -1,3 +1,5 @@
 运行
-```npm i 
-node app```
+```
+npm i 
+node app
+```
